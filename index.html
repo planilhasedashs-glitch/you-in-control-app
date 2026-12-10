@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>You in Control App</title>
+<meta name="claude:search" content="Protótipo de um aplicativo financeiro por assinatura para microempreendedor (MEI). A pessoa entra com uma conta de teste, lança entradas e saídas, acompanha quanto do limite anual do MEI já usou num medidor em arco, vê o mês e o ano em gráfico e calcula o preço de venda de um produto. Visual limpo, branco com verde, parecido com um app de controle financeiro.">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calmo e direto, como um app de banco bom; números grandes, frases curtas.
+   IDEA: o medidor do limite do MEI, o mesmo arco do logo da You in Control.
+   PICTURE: arco grande com a porcentagem usada e a projeção do ano.
+   COLOUR+TYPE: identidade YIC, branco, tinta #0f172a, verde #047857 como único destaque, vermelho só para alerta; Inter Tight + Inter.
+   LAYOUT: barra lateral no computador, barra inferior no celular; cada tela abre já em uso. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1220);--bg2:light-dark(#f7f8fa,#101a2c);--card:light-dark(#fff,#0f1829);--ink:light-dark(#0f172a,#e8edf5);--mu:light-dark(#5b6576,#9aa6b8);--line:light-dark(#e7e9ee,#22304a);--acc:light-dark(#047857,#34d399);--accd:light-dark(#065f46,#6ee7b7);--soft:light-dark(#e6f6ef,#0f2e25);--red:light-dark(#b91c1c,#f87171);--on:light-dark(#fff,#04241a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Inter Tight',Inter,sans-serif;letter-spacing:-.03em;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,4vw,40px)}h2{font-size:22px}h3{font-size:17px;letter-spacing:-.01em}
+button,input,select{font:inherit;color:inherit}
+input,select{font-size:16px;height:46px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:var(--card);width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 45%,transparent);outline-offset:2px}
+label{display:grid;gap:6px;font-size:14px;font-weight:600;color:var(--mu)}
+.btn{color:var(--ink);height:46px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn.p{background:var(--acc);border-color:var(--acc);color:var(--on)!important;box-shadow:0 10px 24px -12px rgba(4,120,87,.6)}
+.btn.p:hover{background:var(--accd);border-color:var(--accd)}
+.btn.r{color:var(--red)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.marca{display:flex;align-items:center;gap:10px}.marca svg{width:34px;height:34px;flex:none}
+.marca b{font:700 19px 'Inter Tight';letter-spacing:-.02em;white-space:nowrap}.marca b span{color:var(--acc)}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--soft);color:var(--accd);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600;white-space:nowrap}
+.chip::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--acc)}
+.nota{font-size:13px;color:var(--mu)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.grid{display:grid;gap:16px}
+/* login */
+#login{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 85% 0,var(--soft) 0,transparent 55%)}
+#login .card{width:min(420px,100%);padding:28px;display:grid;gap:16px}
+/* app */
+#app{display:none;min-height:100vh}
+.topo{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px max(4vw,16px);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.casca{display:grid;grid-template-columns:220px minmax(0,1fr);max-width:1240px;margin:0 auto}
+nav{position:sticky;top:64px;align-self:start;padding:24px 12px;display:grid;gap:4px}
+nav a{display:flex;align-items:center;gap:12px;height:46px;padding:0 14px;border-radius:12px;color:var(--mu);text-decoration:none;font-weight:600}
+nav a svg{width:20px;height:20px;flex:none}
+nav a[aria-current=page]{background:var(--soft);color:var(--accd)}
+main{padding:24px max(3vw,16px) 96px}
+.tela{display:none;gap:20px}.tela.on{display:grid}
+.cab{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:stretch}
+.arco{position:relative;display:grid;place-items:center;padding:20px 20px 12px}
+.arco svg{width:100%;max-width:420px;height:auto;display:block}
+.arco .num{position:absolute;left:0;right:0;bottom:22%;text-align:center}
+.arco .num b{display:block;font:800 clamp(44px,7vw,64px)/1 'Inter Tight';letter-spacing:-.04em}
+.kpis{display:grid;gap:12px}
+.kpi{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.kpi:last-child{border:0}.kpi span{color:var(--mu);font-size:15px}
+.kpi b{font:700 22px 'Inter Tight';white-space:nowrap;font-variant-numeric:tabular-nums}
+.alerta{border-radius:14px;padding:14px 16px;font-size:15px;background:var(--soft);color:var(--accd)}
+.alerta.ruim{background:color-mix(in srgb,var(--red) 12%,transparent);color:var(--red)}
+.tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tres div{background:var(--bg2);border-radius:14px;padding:14px}
+.tres span{font-size:13px;color:var(--mu)}.tres b{display:block;font:700 clamp(18px,2.4vw,24px) 'Inter Tight';white-space:nowrap;font-variant-numeric:tabular-nums}
+.fig{position:relative;min-height:260px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.lista{display:grid}
+.item{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.item .dt{font-size:13px;color:var(--mu);width:46px;font-variant-numeric:tabular-nums}
+.item .ds{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.item .ds small{display:block;font-weight:400;color:var(--mu);font-size:13px}
+.item .vl{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}.item .vl.e{color:var(--acc)}
+.x{width:36px;height:36px;border-radius:10px;border:0;background:none;color:var(--mu);cursor:pointer;font-size:20px}
+.x:hover{background:var(--bg2);color:var(--red)}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--bg2);border-radius:12px;padding:4px;gap:4px}
+.seg button{height:40px;border:0;border-radius:9px;background:none;font-weight:600;cursor:pointer;color:var(--mu)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end}.form .w{grid-column:1/-1}
+.duas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px;align-items:start}
+.preco b.big{display:block;font:800 clamp(44px,7vw,64px)/1 'Inter Tight';letter-spacing:-.04em;color:var(--acc);margin:6px 0 4px}
+.barra{display:flex;height:16px;border-radius:999px;overflow:hidden;margin:16px 0 10px;background:var(--bg2)}
+.barra i{display:block;height:100%}
+.leg{display:grid;gap:6px;font-size:14px}.leg div{display:flex;justify-content:space-between;gap:8px}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px}
+.linha{display:flex;flex-wrap:wrap;gap:10px}
+.toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 12px 10px 16px;display:none;align-items:center;gap:12px;z-index:20;font-size:15px;max-width:calc(100% - 32px)}
+.toast button{background:none;border:0;color:inherit;font-weight:700;text-decoration:underline;cursor:pointer;height:36px}
+.veu{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;place-items:center;padding:20px;z-index:30}
+.veu .card{width:min(440px,100%);display:grid;gap:14px}
+textarea{width:100%;height:140px;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg2);color:var(--ink)}
+@media(max-width:900px){.casca{grid-template-columns:minmax(0,1fr)}nav{position:fixed;inset:auto 0 0 0;top:auto;z-index:10;grid-template-columns:repeat(4,1fr);padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}
+nav a{flex-direction:column;justify-content:center;gap:2px;height:56px;padding:0;font-size:12px}.hero,.duas{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.topo .chip{display:none}.form{grid-template-columns:minmax(0,1fr)}.tres b{font-size:17px}.item{gap:8px}.item .dt{width:40px}.x{width:32px}}
+@media(prefers-reduced-motion:no-preference){#gArc{transition:stroke-dasharray .8s ease}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#047857"/><g transform="translate(0 -2.5)"><path d="M12 44a20 20 0 0 1 40 0" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="5" stroke-linecap="round"/><path d="M12 44a20 20 0 0 1 31.5-16.4" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><g fill="#fff"><rect x="21" y="39" width="5" height="9" rx="1.5"/><rect x="27.5" y="34.5" width="5" height="13.5" rx="1.5"/><rect x="34" y="30" width="5" height="18" rx="1.5"/></g><circle cx="43.5" cy="27.6" r="4.8" fill="#fff" stroke="#047857" stroke-width="2"/></g></symbol></svg>
+
+<section id="login">
+  <form class="card" id="fLogin">
+    <div class="marca"><svg><use href="#logo"/></svg><b>You <span>in</span> Control</b></div>
+    <h1>Seu dinheiro do MEI, sob controle.</h1>
+    <p class="nota" style="margin:0">Entre para ver o limite do ano, o caixa do mês e o preço certo dos seus produtos.</p>
+    <label>E-mail<input id="lEmail" type="email" autocomplete="email" placeholder="voce@email.com" required></label>
+    <button class="btn p" type="submit" id="bEntrar">Receber link de acesso</button>
+    <p class="alerta" id="lMsg" style="display:none;margin:0" role="status"></p>
+    <button class="btn" type="button" id="bDemo">Ver demonstração com dados de exemplo</button>
+    <p class="nota" style="margin:0" id="lNota">Use o mesmo e-mail da compra. Você recebe um link para entrar, sem senha para lembrar.</p>
+    <p class="nota" style="margin:0"><a href="termos.html">Termos de uso</a> · <a href="privacidade.html">Privacidade</a></p>
+  </form>
+</section>
+
+<div id="app">
+  <header class="topo">
+    <div class="marca"><svg><use href="#logo"/></svg><b>You <span>in</span> Control</b></div>
+    <span class="chip" id="chipPlano">Plano Fundador ativo</span>
+  </header>
+  <div class="casca">
+    <nav aria-label="Telas">
+      <a href="#inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 15a8 8 0 0 1 16 0"/><path d="M12 15l4-4"/></svg>Início</a>
+      <a href="#lancamentos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Lançamentos</a>
+      <a href="#preco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 12l-8 8-8-8V4h8z"/><circle cx="8.5" cy="8.5" r="1.5"/></svg>Preço</a>
+      <a href="#conta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Conta</a>
+    </nav>
+    <main>
+      <section class="tela" id="t-inicio">
+        <div class="cab"><div><p class="nota" id="ola" style="margin:0 0 4px"></p><h1 id="titulo"></h1></div></div>
+        <div class="hero">
+          <div class="card arco">
+            <svg viewBox="0 0 240 150" role="img" aria-label="Medidor do limite anual do MEI">
+              <path d="M20 130a100 100 0 0 1 200 0" fill="none" stroke="var(--line)" stroke-width="18" stroke-linecap="round"/>
+              <path id="gArc" d="M20 130a100 100 0 0 1 200 0" fill="none" stroke="var(--acc)" stroke-width="18" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/>
+              <circle id="gProj" r="7" fill="var(--card)" stroke="var(--ink)" stroke-width="3" cx="20" cy="130"/>
+            </svg>
+            <div class="num"><b id="gPct">0%</b><span class="nota">do limite de <span id="gLim"></span></span></div>
+          </div>
+          <div class="card kpis">
+            <div class="kpi"><span>Faturamento no ano</span><b id="kFat"></b></div>
+            <div class="kpi"><span>Ainda cabe no limite</span><b id="kFalta"></b></div>
+            <div class="kpi"><span>Projeção para 31/12 <span title="No ritmo atual">○</span></span><b id="kProj"></b></div>
+            <div class="alerta" id="kMsg"></div>
+          </div>
+        </div>
+        <div class="card grid">
+          <div class="cab"><h2 id="tMes"></h2><a class="btn" href="#lancamentos">+ Lançar</a></div>
+          <div class="tres"><div><span>Entrou</span><b id="mE"></b></div><div><span>Saiu</span><b id="mS"></b></div><div><span>Sobrou</span><b id="mR"></b></div></div>
+        </div>
+        <div class="card grid">
+          <div class="cab"><h2>Faturamento por mês</h2><span class="nota">Linha tracejada: média mensal que cabe no limite</span></div>
+          <div class="fig"><svg id="gBarras" role="img" aria-label="Faturamento por mês"></svg></div>
+        </div>
+        <p class="nota">Limite do MEI em 2026: R$ 81 mil por ano. Quem passa mais de 20% (R$ 97.200) deixa de ser MEI desde janeiro. Fonte: gov.br/mei</p>
+      </section>
+
+      <section class="tela" id="t-lancamentos">
+        <div class="cab"><h1>Lançamentos</h1><button class="btn" id="bCopiar">Copiar para o Excel</button></div>
+        <div class="duas">
+          <form class="card form" id="fLanc">
+            <div class="seg w" role="group" aria-label="Tipo"><button type="button" data-t="e" aria-pressed="true">Entrada</button><button type="button" data-t="s" aria-pressed="false">Saída</button></div>
+            <label class="w">Descrição<input id="iDesc" required placeholder="Ex.: encomenda de 30 bolos"></label>
+            <label>Valor (R$)<input id="iVal" inputmode="decimal" required placeholder="0,00"></label>
+            <label>Data<input id="iData" type="date" required></label>
+            <label class="w">Categoria<select id="iCat"></select></label>
+            <button class="btn p w" type="submit">Salvar lançamento</button>
+          </form>
+          <div class="card grid">
+            <div class="form"><label>Mês<select id="fMes"></select></label><label>Buscar<input id="fBusca" type="search" placeholder="descrição ou categoria"></label></div>
+            <div class="tres"><div><span>Entradas</span><b id="lE"></b></div><div><span>Saídas</span><b id="lS"></b></div><div><span>Saldo</span><b id="lR"></b></div></div>
+            <div class="lista" id="lista"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="tela" id="t-preco">
+        <div class="cab"><h1>Preço certo</h1><span class="nota">Some tudo o que o produto gasta, inclusive o seu tempo.</span></div>
+        <div class="duas">
+          <form class="card form" id="fPreco">
+            <label class="w">Produto<input id="pNome" value="Bolo de pote"></label>
+            <label>Materiais por lote (R$)<input id="pMat" inputmode="decimal" value="96"></label>
+            <label>Unidades por lote<input id="pRend" inputmode="numeric" value="24"></label>
+            <label>Embalagem por unidade (R$)<input id="pEmb" inputmode="decimal" value="1,20"></label>
+            <label>Gás e energia por lote (R$)<input id="pGas" inputmode="decimal" value="12"></label>
+            <label>Horas por lote<input id="pHoras" inputmode="decimal" value="3"></label>
+            <label>Quanto vale sua hora (R$)<input id="pHora" inputmode="decimal" value="20"></label>
+            <label>Taxa da maquininha (%)<input id="pTaxa" inputmode="decimal" value="4"></label>
+            <label>Lucro desejado (%)<input id="pMarg" inputmode="decimal" value="25"></label>
+            <button class="btn p w" type="button" id="bSalvarP">Salvar este produto</button>
+          </form>
+          <div class="grid">
+            <div class="card preco">
+              <span class="nota" id="rNome"></span>
+              <b class="big" id="rPreco"></b>
+              <span class="nota" id="rLucro"></span>
+              <div class="barra" id="rBarra"></div>
+              <div class="leg" id="rLeg"></div>
+            </div>
+            <div class="card grid"><h3>Produtos salvos</h3><div class="lista" id="prods"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="tela" id="t-conta">
+        <h1>Conta</h1>
+        <div class="card grid">
+          <div class="cab"><div><h2 id="cPlano">Plano Fundador</h2><p class="nota" style="margin:4px 0 0">R$ 14,90 por mês · <span id="cStatus"></span></p></div><span class="chip" id="cChip">Ativo</span></div>
+          <p class="nota" style="margin:0" id="cEmail"></p>
+          <div class="linha"><a class="btn" id="bGerenciar" href="#" target="_blank" rel="noopener">Assinar ou renovar</a><button class="btn" id="bVencer">Simular assinatura vencida</button></div>
+        </div>
+        <div class="card grid">
+          <h2>Seus dados</h2>
+          <p class="nota" style="margin:0" id="cDados"></p>
+          <div class="linha"><button class="btn" id="bCopiar2">Copiar para o Excel</button><button class="btn" id="bExemplo">Carregar exemplo</button><button class="btn r" id="bApagar">Apagar meus dados</button></div>
+        </div>
+        <div class="card grid">
+          <h2>Privacidade</h2>
+          <p class="nota" style="margin:0">Seus números são só seus: ninguém da You in Control vê seus lançamentos. Você pode baixar ou apagar tudo quando quiser (LGPD).</p>
+          <div class="linha"><button class="btn" id="bSair">Sair</button><button class="btn r" id="bConta">Apagar minha conta</button></div>
+          <p class="nota" style="margin:0"><a href="termos.html">Termos de uso</a> · <a href="privacidade.html">Política de privacidade</a></p>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"><span id="tTxt"></span><button id="tDesf">Desfazer</button></div>
+<div class="veu" id="veu"><div class="card" id="veuC"></div></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script src="app.js"></script>
+</body></html>
