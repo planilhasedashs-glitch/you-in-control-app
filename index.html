@@ -67,6 +67,14 @@ main{padding:24px max(3vw,16px) 96px}
 .item .vl{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}.item .vl.e{color:var(--acc)}
 .x{width:36px;height:36px;border-radius:10px;border:0;background:none;color:var(--mu);cursor:pointer;font-size:20px}
 .x:hover{background:var(--bg2);color:var(--red)}
+a{color:var(--acc)}
+.ed{all:unset;cursor:pointer;display:block;min-width:0;border-radius:8px}.ed:hover b{text-decoration:underline}.ed:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 45%,transparent)}
+.ck{display:flex;align-items:center;gap:10px;font-weight:500;color:var(--ink);font-size:15px}
+input[type=checkbox]{width:20px;height:20px;padding:0;flex:none;accent-color:var(--acc)}
+.st{font-size:13px;font-weight:600;white-space:nowrap}.st.ok{color:var(--acc)}.st.at{color:var(--red)}.st.ab{color:var(--mu)}
+a.alerta{display:block;text-decoration:none}
+#dasLista .ds{white-space:normal}#dasLista .btn{height:36px;padding:0 12px;font-size:14px}
+#dasn .kpi b{font-size:clamp(16px,4.6vw,20px)}#dasn .kpi span{font-size:14px;flex:1}#dasn .kpi b{flex:none}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--bg2);border-radius:12px;padding:4px;gap:4px}
 .seg button{height:40px;border:0;border-radius:9px;background:none;font-weight:600;cursor:pointer;color:var(--mu)}
 .seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
@@ -82,7 +90,7 @@ main{padding:24px max(3vw,16px) 96px}
 .veu{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;place-items:center;padding:20px;z-index:30}
 .veu .card{width:min(440px,100%);display:grid;gap:14px}
 textarea{width:100%;height:140px;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg2);color:var(--ink)}
-@media(max-width:900px){.casca{grid-template-columns:minmax(0,1fr)}nav{position:fixed;inset:auto 0 0 0;top:auto;z-index:10;grid-template-columns:repeat(4,1fr);padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}
+@media(max-width:900px){.casca{grid-template-columns:minmax(0,1fr)}nav{position:fixed;inset:auto 0 0 0;top:auto;z-index:10;grid-template-columns:repeat(5,1fr);padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}
 nav a{flex-direction:column;justify-content:center;gap:2px;height:56px;padding:0;font-size:12px}.hero,.duas{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.topo .chip{display:none}.form{grid-template-columns:minmax(0,1fr)}.tres b{font-size:17px}.item{gap:8px}.item .dt{width:40px}.x{width:32px}}
 @media(prefers-reduced-motion:no-preference){#gArc{transition:stroke-dasharray .8s ease}}
@@ -112,6 +120,7 @@ nav a{flex-direction:column;justify-content:center;gap:2px;height:56px;padding:0
     <nav aria-label="Telas">
       <a href="#inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 15a8 8 0 0 1 16 0"/><path d="M12 15l4-4"/></svg>Início</a>
       <a href="#lancamentos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Lançamentos</a>
+      <a href="#mei"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 11h16M9 15l2 2 4-4"/></svg>MEI</a>
       <a href="#preco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 12l-8 8-8-8V4h8z"/><circle cx="8.5" cy="8.5" r="1.5"/></svg>Preço</a>
       <a href="#conta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Conta</a>
     </nav>
@@ -134,6 +143,7 @@ nav a{flex-direction:column;justify-content:center;gap:2px;height:56px;padding:0
             <div class="alerta" id="kMsg"></div>
           </div>
         </div>
+        <a class="alerta" id="dasAviso" href="#mei" style="display:none"></a>
         <div class="card grid">
           <div class="cab"><h2 id="tMes"></h2><a class="btn" href="#lancamentos">+ Lançar</a></div>
           <div class="tres"><div><span>Entrou</span><b id="mE"></b></div><div><span>Saiu</span><b id="mS"></b></div><div><span>Sobrou</span><b id="mR"></b></div></div>
@@ -154,12 +164,32 @@ nav a{flex-direction:column;justify-content:center;gap:2px;height:56px;padding:0
             <label>Valor (R$)<input id="iVal" inputmode="decimal" required placeholder="0,00"></label>
             <label>Data<input id="iData" type="date" required></label>
             <label class="w">Categoria<select id="iCat"></select></label>
+            <label id="wAtiv">Atividade<select id="iAtiv"><option value="c">Comércio ou indústria</option><option value="s">Serviço</option></select></label>
+            <label class="ck" id="wNota"><input type="checkbox" id="iNota"> Emiti nota fiscal</label>
             <button class="btn p w" type="submit">Salvar lançamento</button>
           </form>
           <div class="card grid">
             <div class="form"><label>Mês<select id="fMes"></select></label><label>Buscar<input id="fBusca" type="search" placeholder="descrição ou categoria"></label></div>
             <div class="tres"><div><span>Entradas</span><b id="lE"></b></div><div><span>Saídas</span><b id="lS"></b></div><div><span>Saldo</span><b id="lR"></b></div></div>
             <div class="lista" id="lista"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="tela" id="t-mei">
+        <div class="cab"><h1>Obrigações do MEI</h1><span class="nota">O DAS vence todo dia 20. A declaração anual, até 31 de maio.</span></div>
+        <div class="duas">
+          <div class="card grid">
+            <div class="cab"><h2>DAS do ano</h2><span class="nota" id="dasResumo"></span></div>
+            <div class="lista" id="dasLista"></div>
+            <p class="nota" style="margin:0">O valor do DAS muda todo ano com o salário mínimo. Confira o seu no app MEI ou no PGMEI (gov.br/mei).</p>
+          </div>
+          <div class="card grid">
+            <div class="cab"><h2>Declaração anual (DASN-SIMEI)</h2><select id="dAno" style="width:auto"></select></div>
+            <div class="kpis" id="dasn"></div>
+            <p class="alerta" id="dMsg" style="margin:0"></p>
+            <div class="linha"><button class="btn" id="bCopiarDasn">Copiar valores</button></div>
+            <p class="nota" style="margin:0">Os valores saem das suas entradas do ano. Na declaração também é perguntado se você teve empregado. Fonte: gov.br/mei</p>
           </div>
         </div>
       </section>
@@ -198,6 +228,12 @@ nav a{flex-direction:column;justify-content:center;gap:2px;height:56px;padding:0
           <div class="cab"><div><h2 id="cPlano">Plano Fundador</h2><p class="nota" style="margin:4px 0 0">R$ 14,90 por mês · <span id="cStatus"></span></p></div><span class="chip" id="cChip">Ativo</span></div>
           <p class="nota" style="margin:0" id="cEmail"></p>
           <div class="linha"><a class="btn" id="bGerenciar" href="#" target="_blank" rel="noopener">Assinar ou renovar</a><button class="btn" id="bVencer">Simular assinatura vencida</button></div>
+        </div>
+        <div class="card grid">
+          <h2>Avisos por e-mail</h2>
+          <label class="ck"><input type="checkbox" id="pDas"> Lembrete do DAS a partir do dia 15, se ainda não estiver marcado como pago</label>
+          <label class="ck"><input type="checkbox" id="pLim"> Alerta do limite do MEI ao chegar a 70%, 90% e 100%, e se a projeção do ano passar</label>
+          <p class="nota" style="margin:0" id="pNota"></p>
         </div>
         <div class="card grid">
           <h2>Seus dados</h2>
